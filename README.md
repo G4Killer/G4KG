@@ -331,6 +331,68 @@ VUE_APP_NEO4J_BROWSER_URL=http://localhost:7474/browser/
 
 ---
 
+## 数据文件说明
+
+### 为什么仓库中没有数据文件？
+
+本项目涉及的数据文件较大（部分文件超过 100 MB），不适合直接存储在 Git 仓库中。根据 GitHub 的最佳实践，我们将数据文件从仓库中排除。
+
+### 数据文件包括：
+
+**节点数据（CSV 格式）：**
+- Disease.csv (~53 MB) - 疾病节点数据
+- Drug.csv - 药物节点数据
+- G4.csv (~48 MB) - G4 四链体节点数据
+- Gene.csv - 基因节点数据
+- GO.csv - Gene Ontology 数据
+- Pathway.csv - 通路数据
+- Protein.csv - 蛋白质数据
+
+**关系数据（CSV 格式）：**
+- DrugToDrug.csv (~380 MB) - 药物-药物关系
+- DiseaseToDisease.csv (~57 MB) - 疾病-疾病关系
+- ProteinToG4.csv (~72 MB) - 蛋白质-G4关系
+- ProteinToGene.csv (~55 MB) - 蛋白质-基因关系
+- 以及其他 14 种关系数据文件
+
+### 如何获取数据文件？
+
+如果您需要数据文件用于开发或研究，请通过以下方式联系作者：
+
+- **GitHub Issues**: 在本仓库创建 Issue 说明您的需求
+- **邮箱**: jixiaoyu0126@163.com
+
+我们会根据具体情况提供数据下载链接或导入脚本。
+
+### 导入数据到 Neo4j
+
+获取数据文件后，您可以使用以下方式导入到 Neo4j：
+
+1. **使用 LOAD CSV**（适合小文件）：
+   ```cypher
+   LOAD CSV WITH HEADERS FROM 'file:///path/to/data.csv' AS row
+   CREATE (:NodeType {property: row.property})
+   ```
+
+2. **使用 neo4j-admin import**（推荐，适合大文件）：
+   ```bash
+   neo4j-admin database import full \
+     --nodes=Gene=gene.csv \
+     --relationships=GeneToProtein=gene_to_protein.csv \
+     neo4j
+   ```
+
+3. **使用 APOC 插件**：
+   ```cypher
+   CALL apoc.import.csv(
+     [{fileName: 'file:///data.csv', labels: ['Label']}],
+     [{fileName: 'file:///relationships.csv', type: 'RELATIONSHIP'}],
+     {delimiter: ',', quotationCharacter: '"'}
+   )
+   ```
+
+---
+
 ## 数据模型
 
 ### 节点类型

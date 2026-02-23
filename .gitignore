@@ -35,6 +35,11 @@ G4KG_BACKEND/g4kg-demo/build/resources/main/application.properties
 .env.local
 .env.*.local
 
+# Large data files (not suitable for Git)
+G4KG_FRONT/public/data/*.csv
+G4RAG/data/Node/*.txt
+G4RAG/data/Relationship/*.txt
+
 # Claude Code CLI
 tmpclaude-*-cwd
 .claude/
