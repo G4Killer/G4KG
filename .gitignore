@@ -24,3 +24,17 @@ G4KG_FRONT/dist/
 
 # RAG service
 G4RAG/server.log
+
+# Configuration files with sensitive data
+G4RAG/config.yaml
+G4KG_BACKEND/g4kg-demo/src/main/resources/application.properties
+G4KG_BACKEND/g4kg-demo/build/resources/main/application.properties
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Claude Code CLI
+tmpclaude-*-cwd
+.claude/

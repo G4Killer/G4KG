@@ -1,11 +1,21 @@
 import os
+import yaml
 
 from neo4j import GraphDatabase
 
+# 从配置文件读取 Neo4j 连接信息
+def load_config():
+    """加载配置文件"""
+    config_path = os.path.join(os.path.dirname(__file__), '..', 'config.yaml')
+    with open(config_path, 'r', encoding='utf-8') as f:
+        return yaml.safe_load(f)
+
+config = load_config()
+
 # 配置 Neo4j 连接信息
-NEO4J_URI = "bolt://10.201.1.80:7687"  # 修改为你的 Neo4j URI
-NEO4J_USER = "neo4j"
-NEO4J_PASSWORD = "12345678"  # 修改为你的 Neo4j 密码
+NEO4J_URI = config["neo4j"]["url"]
+NEO4J_USER = config["neo4j"]["username"]
+NEO4J_PASSWORD = config["neo4j"]["password"]
 
 # 创建一个 Neo4j 驱动实例
 driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))

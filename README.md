@@ -120,14 +120,70 @@ G4KG_ProjectCode/
 - Neo4j 4.4+ (含 APOC 插件)
 - Weaviate 1.x+
 
-### 1. 后端服务
+### 配置说明
+
+**重要：首次运行前，需要配置敏感信息**
+
+项目使用配置模板文件来保护敏感信息，请按以下步骤配置：
+
+#### 1. 后端配置
+
+```bash
+cd G4KG_BACKEND/g4kg-demo/src/main/resources
+
+# 复制配置模板
+cp application.properties.example application.properties
+
+# 编辑配置文件，填写你的 Neo4j 连接信息
+# 修改以下字段：
+# - spring.neo4j.uri
+# - spring.neo4j.authentication.password
+# - cors.allowed-origins (前端访问地址)
+```
+
+#### 2. RAG 服务配置
+
+```bash
+cd G4RAG
+
+# 复制配置模板
+cp config.yaml.example config.yaml
+
+# 编辑配置文件，填写你的配置信息
+# 修改以下字段：
+# - weaviate.http_host, weaviate.grpc_host (Weaviate 服务器地址)
+# - weaviate.auth_api_key (Weaviate API Key)
+# - neo4j.url, neo4j.password (Neo4j 连接信息)
+```
+
+#### 3. 前端配置（可选）
+
+```bash
+cd G4KG_FRONT
+
+# 如果需要自定义 Neo4j Browser URL
+cp .env.example .env.local
+
+# 编辑 .env.local 文件
+# VUE_APP_NEO4J_BROWSER_URL=http://your-neo4j-host:7474/browser/
+```
+
+#### 4. 设置环境变量
+
+```bash
+# Windows (PowerShell)
+$env:DASHSCOPE_API_KEY="your-dashscope-api-key"
+
+# Linux/Mac
+export DASHSCOPE_API_KEY="your-dashscope-api-key"
+```
+
+### 启动服务
+
+#### 1. 后端服务
 
 ```bash
 cd G4KG_BACKEND/g4kg-demo
-
-# 修改配置文件
-vim src/main/resources/application.properties
-# 配置 Neo4j 连接信息
 
 # 启动服务
 ./gradlew bootRun
@@ -135,7 +191,7 @@ vim src/main/resources/application.properties
 # 访问 http://localhost:8081
 ```
 
-### 2. 前端应用
+#### 2. 前端应用
 
 ```bash
 cd G4KG_FRONT
@@ -149,7 +205,7 @@ npm run serve
 # 访问 http://localhost:8080
 ```
 
-### 3. RAG 服务
+#### 3. RAG 服务
 
 ```bash
 cd G4RAG
@@ -161,10 +217,6 @@ python -m venv .venv
 
 # 安装依赖
 pip install -r requirements_websocket.txt
-
-# 修改配置文件
-vim config.yaml
-# 配置 Weaviate、Neo4j、LLM 连接信息
 
 # 启动服务
 python start_server.py
@@ -219,34 +271,56 @@ python start_server.py
 
 ---
 
-## 配置说明
+## 配置文件说明
 
-### 后端配置 (`application.properties`)
+### 安全提示
+
+**重要：请勿将包含敏感信息的配置文件提交到 GitHub！**
+
+项目已在 `.gitignore` 中排除以下文件：
+- `G4RAG/config.yaml`
+- `G4KG_BACKEND/g4kg-demo/src/main/resources/application.properties`
+- `G4KG_FRONT/.env.local`
+
+### 配置文件参考
+
+#### 后端配置 (`application.properties.example`)
 ```properties
 # Neo4j 配置
 spring.neo4j.uri=bolt://localhost:7687
 spring.neo4j.authentication.username=neo4j
-spring.neo4j.authentication.password=your_password
+spring.neo4j.authentication.password=your-password
+
+# CORS 配置
+cors.allowed-origins=http://localhost:8080
 
 # 服务端口
 server.port=8081
 ```
 
-### RAG 配置 (`config.yaml`)
+#### RAG 配置 (`config.yaml.example`)
 ```yaml
 weaviate:
-  http_host: localhost
+  http_host: "localhost"
   http_port: 8080
+  grpc_host: "localhost"
   grpc_port: 50051
+  auth_api_key: "your-weaviate-api-key"
 
 neo4j:
-  uri: bolt://localhost:7687
-  username: neo4j
-  password: your_password
+  url: "bolt://localhost:7687"
+  username: "neo4j"
+  password: "your-password"
 
 llm:
-  model: qwen-plus
-  temperature: 0.1
+  model: "qwen2.5-vl-32b-instruct"
+  temperature: 0
+```
+
+#### 前端环境变量 (`.env.example`)
+```bash
+# Neo4j Browser 访问地址（可选）
+VUE_APP_NEO4J_BROWSER_URL=http://localhost:7474/browser/
 ```
 
 ---

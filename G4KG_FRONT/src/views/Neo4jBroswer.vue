@@ -68,7 +68,7 @@
     <!-- 操作按钮 -->
     <a
         class="open-browser-link"
-        href="http://10.201.1.80:7474/browser/"
+        :href="neo4jBrowserUrl"
         target="_blank"
     >
       Let's go to the Neo4j Browser →
@@ -79,6 +79,11 @@
 <script>
 export default {
   name: "Neo4jBrowserPage",
+  data() {
+    return {
+      neo4jBrowserUrl: process.env.VUE_APP_NEO4J_BROWSER_URL || "http://localhost:7474/browser/"
+    };
+  }
 };
 </script>
 

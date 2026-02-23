@@ -1,0 +1,30 @@
+# G4RAG 配置文件示例
+# 使用说明：
+# 1. 复制此文件为 config.yaml
+# 2. 填写你自己的配置信息
+# 3. 不要将 config.yaml 提交到 GitHub
+
+weaviate:
+  http_host: "localhost"  # Weaviate HTTP 主机地址
+  http_port: 8080
+  http_secure: false
+  grpc_host: "localhost"  # Weaviate gRPC 主机地址
+  grpc_port: 50051
+  grpc_secure: false
+  auth_api_key: "your-weaviate-api-key"  # 替换为你的 Weaviate API Key
+
+llm:
+  model: "qwen2.5-vl-32b-instruct"  # 大模型名称
+  temperature: 0
+  check_model: "qwen-max"
+
+vectorstore:
+  index_name: "KGDocument"
+  text_key: "text"
+  attributes: []
+
+neo4j:
+  url: "bolt://localhost:7687"  # Neo4j 连接地址
+  username: "neo4j"              # Neo4j 用户名
+  password: "your-password"      # 替换为你的 Neo4j 密码
+  database: "neo4j"              # Neo4j 数据库名称

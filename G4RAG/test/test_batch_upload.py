@@ -8,12 +8,11 @@ from src.batch_upload import batch_upload_txt_files
 def test_batch_upload():
     print("========== 测试开始 ==========")
 
-    # 配置 Weaviate 服务器地址和集合名称
-    weaviate_host = "10.201.1.80"  # 替换为你的 Weaviate 服务器地址
+    # 配置集合名称（连接信息从 config.yaml 读取）
     class_name = "KGDocument"
-    print(f"初始化 WeaviateEngine，服务器地址: {weaviate_host}, 集合名称: {class_name}")
-    # 注意：这里传入 API Key，用于认证
-    engine = WeaviateEngine(host=weaviate_host, class_name=class_name, api_key="test-secret-key")
+    print(f"初始化 WeaviateEngine，集合名称: {class_name}")
+    # 从 config.yaml 自动加载配置
+    engine = WeaviateEngine(class_name=class_name)
 
     # 初始化阿里云 Embedding 模型
     print("初始化阿里云 Embedding 模型...")

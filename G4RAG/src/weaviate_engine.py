@@ -1,6 +1,14 @@
+import os
+import yaml
 import weaviate
 
 from weaviate.auth import AuthApiKey
+
+def load_config():
+    """加载配置文件"""
+    config_path = os.path.join(os.path.dirname(__file__), '..', 'config.yaml')
+    with open(config_path, 'r', encoding='utf-8') as f:
+        return yaml.safe_load(f)
 
 def check_collection_exists(client: weaviate.WeaviateClient, collection_name: str) -> bool:
     """
@@ -51,26 +59,41 @@ def create_collection(client: weaviate.WeaviateClient, collection_name: str):
 
 class WeaviateEngine:
     def __init__(self,
-                 host: str = "10.201.1.80",
-                 http_port: int = 8080,
+                 host: str = None,
+                 http_port: int = None,
+                 grpc_host: str = None,
+                 grpc_port: int = None,
                  class_name: str = "KGDocument_512",
-                 api_key: str = "test-secret-key"):
+                 api_key: str = None):
         """
         初始化 Weaviate 客户端，并检查/创建集合（class）
 
-        :param host: Weaviate 服务器地址（不包含协议前缀）
+        :param host: Weaviate HTTP 服务器地址（不包含协议前缀）
         :param http_port: HTTP 端口号
-        :param class_name: 数据集合名称，默认 "KGDocument"
-        :param api_key: 用于认证的 API Key（必须提供）
+        :param grpc_host: Weaviate gRPC 服务器地址
+        :param grpc_port: gRPC 端口号
+        :param class_name: 数据集合名称，默认 "KGDocument_512"
+        :param api_key: 用于认证的 API Key
         """
+        # 从配置文件加载默认值
+        config = load_config()
+        weaviate_config = config.get("weaviate", {})
+
+        # 使用传入的参数，如果没有则从配置文件读取
+        http_host = host or weaviate_config.get("http_host", "localhost")
+        http_port = http_port or weaviate_config.get("http_port", 8080)
+        grpc_host = grpc_host or weaviate_config.get("grpc_host", "localhost")
+        grpc_port = grpc_port or weaviate_config.get("grpc_port", 50051)
+        api_key = api_key or weaviate_config.get("auth_api_key", "")
+
         self.client = weaviate.connect_to_custom(
             skip_init_checks=False,
-            http_host=host,
+            http_host=http_host,
             http_port=http_port,
-            http_secure=False,
-            grpc_host="10.201.1.80",    # 根据实际情况调整
-            grpc_port=50051,          # 根据实际情况调整
-            grpc_secure=False,        # 根据实际情况调整
+            http_secure=weaviate_config.get("http_secure", False),
+            grpc_host=grpc_host,
+            grpc_port=grpc_port,
+            grpc_secure=weaviate_config.get("grpc_secure", False),
             auth_credentials=AuthApiKey(api_key)
         )
         self.class_name = class_name
